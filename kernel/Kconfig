@@ -75,4 +75,85 @@ config KSU_SUPERKEY
 	  The SuperKey can be set at compile time via KSU_SUPERKEY="your_key"
 	  or patched into the LKM binary by ksud.
 
+menu "KernelSU - SUSFS"
+
+config KSU_SUSFS
+	bool "KernelSU addon - SUSFS"
+	depends on KSU
+	default n
+	help
+	  Compile the KernelSU side of the SUSFS interface. The SUSFS kernel
+	  implementation still has to be applied to the kernel tree. YukiSU only
+	  supports the LKM build; built-in SUSFS hook backends are not wired here.
+
+config KSU_SUSFS_SUS_PATH
+	bool "Enable to hide suspicious path"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Hide a user-defined path and everything below it from the system calls
+	  SUSFS intercepts.
+
+config KSU_SUSFS_SUS_MOUNT
+	bool "Enable to hide suspicious mounts"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Hide SUSFS mounts from /proc/self/[mounts|mountinfo|mountstat] for
+	  non-su processes.
+
+config KSU_SUSFS_SUS_KSTAT
+	bool "Enable to spoof suspicious kstat"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Report spoofed stat data for user-defined paths.
+
+config KSU_SUSFS_SPOOF_UNAME
+	bool "Enable to spoof uname"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Return a user-defined string from uname.
+
+config KSU_SUSFS_ENABLE_LOG
+	bool "Enable logging susfs log to kernel"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Write SUSFS diagnostics to the kernel log. Disable to silence all
+	  SUSFS logging.
+
+config KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG
+	bool "Enable to spoof /proc/bootconfig (gki) or /proc/cmdline (non-gki)"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Replace /proc/bootconfig on GKI kernels, or /proc/cmdline on non-GKI
+	  kernels, with the contents of a user-defined file.
+
+config KSU_SUSFS_OPEN_REDIRECT
+	bool "Enable to redirect a path to be opened with another path"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Open a user-defined path in place of another one.
+
+config KSU_SUSFS_SUS_MAP
+	bool "Enable to hide some mmapped real file from different proc maps interfaces"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Hide the backing file of mmapped regions from proc maps interfaces.
+
+config KSU_SUSFS_PRIORITY_UID_FILTER
+	bool "Enable to hide user-defined uids from the priority and ioprio syscalls"
+	depends on KSU_SUSFS
+	default y
+	help
+	  Hide user-defined app uids from getpriority, setpriority, ioprio_get
+	  and ioprio_set. The uid list is pushed from user space.
+
+endmenu
+
 endmenu

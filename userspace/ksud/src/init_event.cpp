@@ -22,6 +22,7 @@
 #include "module/preinit.hpp"
 #include "plugin/lua_engine.hpp"
 #include "profile/profile.hpp"
+#include "susfs/susfs_cli.hpp"
 #include "soft_reboot_flow.hpp"
 #include "soft_reboot_waiter.hpp"
 #include "sulog.hpp"
@@ -404,6 +405,9 @@ int on_post_data_fs(std::string* error) {
     if (safe_mode) {
         LOGW("safe mode, skip common post-fs-data.d scripts");
     } else {
+        // Capture SUSFS state before common/module scripts mount or replace
+        // any target; a late-loaded SUSFS cannot recreate this snapshot later.
+        susfs::boot("pre-mount");
         // Execute common post-fs-data scripts
         if (exec_common_scripts("post-fs-data.d", wait, error) != 0 && restoring)
             return fail("common scripts");
@@ -472,6 +476,10 @@ int on_post_data_fs(std::string* error) {
     // 5. Metamodule's metamount.sh  <-- MUST run AFTER all post-fs-data
     // 6. post-mount.d
 
+    // A managed LKM can become visible after the early capture and before
+    // module mounts; capture only the kstat rules not visible earlier.
+    susfs::boot("pre-mount-late");
+
     const int meta_scripts = metamodule_exec_stage_script("post-fs-data", wait, error);
     const int module_scripts = exec_stage_script("post-fs-data", wait, error);
     const bool plugins = exec_plugin_stage("post-fs-data", true);
@@ -492,6 +500,7 @@ int on_post_data_fs(std::string* error) {
 
     umount_apply_config();
 
+    susfs::boot("post-mount");
     if (run_stage("post-mount", wait, error) != 0 && restoring)
         return fail("post-mount scripts");
     if (refresh_sucompat_vfs() != 0) {
@@ -541,6 +550,7 @@ int run_services_stage(std::string* error) {
     LOGI("services triggered");
     hide_bootloader_status();
 
+    susfs::boot("service");
     const int result = run_stage("service", ScriptWait::no_wait(), error);
 
     LOGI("services completed");
@@ -575,6 +585,7 @@ int on_boot_completed() {
     if (!reboot::write_cycle_marker(marker, "running\n"))
         return 1;
 
+    susfs::boot("boot-completed");
     const int result = run_boot_completed_stage();
     const bool recorded =
         reboot::write_cycle_marker(marker, result == 0 ? "complete\n" : "failed\n");

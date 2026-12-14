@@ -51,6 +51,7 @@ import com.ramcosta.composedestinations.generated.destinations.FlashScreenDestin
 import com.ramcosta.composedestinations.generated.destinations.FeatureControlScreenDestination
 import org.rouyashiki.yukisu.ui.kasumi.util.KasumiManager
 import com.ramcosta.composedestinations.generated.destinations.LogViewerScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SusfsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UmountManagerScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.UtsViewScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.MoreSettingsScreenDestination
@@ -463,6 +464,19 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                         onClick = {
                             navigator.navigate(MoreSettingsScreenDestination)
                         }
+                    )
+                }
+            )
+
+            SettingsGroupCard(
+                title = stringResource(R.string.susfs_title),
+                content = {
+                    SettingItem(
+                        icon = Icons.Filled.VisibilityOff,
+                        title = stringResource(R.string.settings_susfs),
+                        summary = stringResource(R.string.settings_susfs_summary),
+                        groupPosition = SettingsItemPosition.Only,
+                        onClick = { navigator.navigate(SusfsScreenDestination) }
                     )
                 }
             )

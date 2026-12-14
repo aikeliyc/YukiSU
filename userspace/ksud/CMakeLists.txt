@@ -342,6 +342,10 @@ set(KSUD_OUR_SOURCES
     src/flash/flash_partition.cpp
     src/plugin/lua_engine.cpp
     src/plugin/plugin.cpp
+    src/susfs/model.cpp
+    src/susfs/store.cpp
+    src/susfs/detect.cpp
+    src/susfs/susfs_cli.cpp
 )
 
 # Third-party sources (no clang-tidy)

@@ -25,6 +25,7 @@
 #include "module/preinit.hpp"
 #include "plugin/plugin.hpp"
 #include "profile/profile.hpp"
+#include "susfs/susfs_cli.hpp"
 #include "sepolicy/sepolicy.hpp"
 #include "su.hpp"
 #include "sulog.hpp"
@@ -736,6 +737,13 @@ int cli_run(int argc, char** argv) {
         return su_path_command(args);
     } else if (cmd == "uts-view") {
         return uts_view_command(args);
+    } else if (cmd == "susfs") {
+        if (args.empty()) {
+            terminal::error("a susfs subcommand is required");
+            return 1;
+        }
+        return susfs::run_command(args.front(),
+                                 std::vector<std::string>(args.begin() + 1, args.end()));
     } else if (cmd == "yzctl" || cmd == "yukizygisk") {
         return cmd_yzctl(args);
     } else if (cmd == "dynamic") {
